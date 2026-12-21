@@ -16,6 +16,7 @@
 package org.openrewrite.internal;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -152,6 +153,16 @@ class PropertyPlaceholderHelperTest {
         var s = helper.replacePlaceholders("${revision}", props::get);
         // The cycle should be detected and the placeholder left unresolved
         assertThat(s).contains("${");
+    }
+
+    @Test
+    @Timeout(5)
+    void selfReferenceAfterLongPrefixTerminates() {
+        var helper = new PropertyPlaceholderHelper("${", "}", null);
+        var props = new java.util.HashMap<String, String>();
+        props.put("argLine", "-Xmx1024m -XX:MaxMetaspaceSize=512m ${argLine}");
+        var s = helper.replacePlaceholders("${argLine}", props::get);
+        assertThat(s).isEqualTo("-Xmx1024m -XX:MaxMetaspaceSize=512m ${argLine}");
     }
 
     @Test

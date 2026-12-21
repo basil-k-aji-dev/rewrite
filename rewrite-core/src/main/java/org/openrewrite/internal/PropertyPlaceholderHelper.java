@@ -152,14 +152,10 @@ public class PropertyPlaceholderHelper {
                     // previously resolved placeholder value.
                     propVal = parseStringValue(propVal, placeholderResolver, visitedPlaceholders);
                     result.replace(startIndex, endIndex + placeholderSuffix.length(), propVal);
-
-                    if (propVal.length() < endIndex - startIndex + 1) {
-                        endIndex = startIndex + propVal.length();
-                    }
+                    startIndex = result.indexOf(placeholderPrefix, startIndex + propVal.length());
+                } else {
+                    startIndex = result.indexOf(placeholderPrefix, endIndex);
                 }
-
-                // Proceed with unprocessed value.
-                startIndex = result.indexOf(placeholderPrefix, endIndex);
                 visitedPlaceholders.remove(originalPlaceholder);
             } else {
                 startIndex = -1;
