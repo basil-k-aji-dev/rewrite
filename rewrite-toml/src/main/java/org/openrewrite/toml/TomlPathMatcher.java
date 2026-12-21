@@ -52,10 +52,10 @@ public class TomlPathMatcher {
         if (segments.isEmpty()) {
             return actualPath.isEmpty();
         }
+        return matchesFrom(actualPath, 0, 0);
+    }
 
-        int segmentIndex = 0;
-        int pathIndex = 0;
-
+    private boolean matchesFrom(List<String> actualPath, int segmentIndex, int pathIndex) {
         while (segmentIndex < segments.size() && pathIndex < actualPath.size()) {
             PathSegment segment = segments.get(segmentIndex);
 
@@ -65,18 +65,13 @@ public class TomlPathMatcher {
                 }
 
                 PathSegment nextSegment = segments.get(segmentIndex + 1);
-                boolean foundMatch = false;
-                for (int i = pathIndex; i <= actualPath.size(); i++) {
-                    if (i < actualPath.size() && nextSegment.matches(actualPath.get(i))) {
-                        segmentIndex += 2;
-                        pathIndex = i + 1;
-                        foundMatch = true;
-                        break;
+                for (int i = pathIndex; i < actualPath.size(); i++) {
+                    if (nextSegment.matches(actualPath.get(i)) &&
+                        matchesFrom(actualPath, segmentIndex + 2, i + 1)) {
+                        return true;
                     }
                 }
-                if (!foundMatch) {
-                    return false;
-                }
+                return false;
             } else if (segment.matches(actualPath.get(pathIndex))) {
                 segmentIndex++;
                 pathIndex++;

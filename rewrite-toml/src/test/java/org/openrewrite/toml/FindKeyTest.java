@@ -82,6 +82,36 @@ class FindKeyTest implements RewriteTest {
     }
 
     @Test
+    void doubleWildcardRetriesLaterOccurrenceOfNextSegment() {
+        rewriteRun(
+          spec -> spec.recipe(new FindKey("**.name.version")),
+          toml(
+            """
+              [name.sub.name]
+              version = "1.0"
+              """,
+            """
+              [name.sub.name]
+              ~~>version = "1.0"
+              """
+          )
+        );
+    }
+
+    @Test
+    void doubleWildcardDoesNotMatchWhenLaterSegmentsAreMissing() {
+        rewriteRun(
+          spec -> spec.recipe(new FindKey("**.name.version")),
+          toml(
+            """
+              [name.sub]
+              version = "1.0"
+              """
+          )
+        );
+    }
+
+    @Test
     void findMultipleMatchingKeys() {
         rewriteRun(
           spec -> spec.recipe(new FindKey(
